@@ -18,6 +18,7 @@ dist/
 /.continue/
 /.orbit-voice-browser-profile/
 /.vercel/
+/vercel-deploy-checkout/
 /screenshots/
 /docs/ORBIT_Pitch_Deck_updated.pdf
 /pytest*.txt
