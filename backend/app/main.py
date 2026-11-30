@@ -110,7 +110,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     csrf_cookie = "orbit_csrf"
     secure_cookies = os.getenv("ORBIT_COOKIE_SECURE", "").lower() in ("1", "true", "yes") or (
         os.getenv("ORBIT_ENV", "development").lower() == "production"
-    )
+    ) or os.getenv("VERCEL", "").lower() in ("1", "true", "yes")
     login_window_seconds = 15 * 60
     login_failure_limit = 5
 

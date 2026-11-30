@@ -17,6 +17,7 @@ dist/
 *.tsbuildinfo
 /.continue/
 /.orbit-voice-browser-profile/
+/.vercel/
 /screenshots/
 /docs/ORBIT_Pitch_Deck_updated.pdf
 /pytest*.txt

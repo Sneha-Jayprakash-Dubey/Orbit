@@ -33,13 +33,26 @@ def default_database_url() -> str:
     ).render_as_string(hide_password=False)
 
 
-DATABASE_URL = os.getenv("DATABASE_URL") or default_database_url()
+def normalize_database_url(url: str) -> str:
+    """Use the installed psycopg 3 driver for provider-supplied PostgreSQL URLs."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    return url
+
+
+DATABASE_URL = normalize_database_url(os.getenv("DATABASE_URL") or default_database_url())
 
 
 def build_engine(url: str) -> Engine:
     options: dict = {"future": True}
+    url = normalize_database_url(url)
     if url.startswith("sqlite"):
         options["connect_args"] = {"check_same_thread": False, "timeout": 30}
+    elif os.getenv("VERCEL"):
+        # Each serverless instance should reuse at most one database connection.
+        options.update({"pool_size": 1, "max_overflow": 0, "pool_pre_ping": True})
     engine = create_engine(url, **options)
 
     if url.startswith("sqlite"):
