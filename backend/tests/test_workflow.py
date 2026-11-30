@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import sqlite3
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
@@ -181,6 +181,34 @@ def test_business_assistant_uses_scoped_persisted_data_and_separates_receipt_fro
     })
     assert unpaid_expenses.status_code == 200
     assert unpaid_expenses.json()["status"] == "NEEDS_CLARIFICATION"
+
+
+def test_business_assistant_understands_common_hindi_questions(client):
+    today = date.today().isoformat()
+    create_record(client, "SALE", {"customer_id": "cust_asha", "total_paise": 125000,
+        "business_date": today, "items": []})
+    create_record(client, "EXPENSE", {"amount_paise": 35000, "business_date": today,
+        "description": "Electricity"})
+    create_record(client, "PURCHASE", {"supplier_id": "supp_north", "total_paise": 400000,
+        "business_date": (date.today().replace(day=1) - timedelta(days=1)).replace(day=15).isoformat(),
+        "items": []})
+    create_record(client, "CUSTOMER_RECEIPT", {"customer_id": "cust_asha", "amount_paise": 50000,
+        "business_date": today, "unallocated_classification": "UNALLOCATED"})
+
+    cases = [
+        ("\u0907\u0938 \u092e\u0939\u0940\u0928\u0947 \u092e\u0948\u0902\u0928\u0947 \u0915\u093f\u0924\u0928\u0940 \u092c\u093f\u0915\u094d\u0930\u0940 \u0915\u0940?", "SALE", 125000),
+        ("\u0906\u091c \u092e\u0948\u0902\u0928\u0947 \u0915\u093f\u0924\u0928\u093e \u0916\u0930\u094d\u091a \u0915\u093f\u092f\u093e?", "EXPENSE", 35000),
+        ("\u092a\u093f\u091b\u0932\u0947 \u092e\u0939\u0940\u0928\u0947 \u0915\u0940 \u0938\u092d\u0940 \u0916\u0930\u0940\u0926 \u0926\u093f\u0916\u093e\u090f\u0901", "PURCHASE", 400000),
+        ("\u0906\u091c \u092e\u0941\u091d\u0947 \u0915\u093f\u0924\u0928\u093e \u092a\u0948\u0938\u093e \u092e\u093f\u0932\u093e?", "CUSTOMER_RECEIPT", 50000),
+    ]
+    for question, expected_type, expected_total in cases:
+        response = client.post("/api/business-assistant/query", json={"question": question})
+        assert response.status_code == 200, response.text
+        result = response.json()
+        assert result["status"] == "ANSWERED"
+        assert result["transaction_types"] == [expected_type]
+        assert result["answer"]["total_paise"] == expected_total
+        assert len(result["records"]) == 1
 
 
 def test_ledger_rejects_invalid_ranges(client):

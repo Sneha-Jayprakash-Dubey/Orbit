@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../services/apiClient";
 import { formatRupees } from "../utils/exactDecimal";
+import { getRecognitionConstructor, type RecognitionLike } from "../services/voiceService";
 
 type Answer = {
   status?: string;
@@ -12,8 +13,14 @@ type Answer = {
   clarification?: string;
 };
 
-const suggestions = ["How much did I sell this month?", "How much did I spend today?",
-  "Show all purchases from last month", "How much money did I receive today?"];
+const suggestions = {
+  en: ["How much did I sell this month?", "How much did I spend today?",
+    "Show all purchases from last month", "How much money did I receive today?"],
+  hi: ["इस महीने मैंने कितनी बिक्री की?", "आज मैंने कितना खर्च किया?",
+    "पिछले महीने की सभी खरीद दिखाएँ", "आज मुझे कितना पैसा मिला?"],
+  gu: ["આ મહિને મારું વેચાણ કેટલું થયું?", "આજે મેં કેટલો ખર્ચ કર્યો?",
+    "ગયા મહિનાની બધી ખરીદી બતાવો", "આજે મને કેટલા પૈસા મળ્યા?"],
+} as const;
 const copy = {
   en: { intro: "Ask about saved transactions. Answers include the date range and source records.", question: "Your question", placeholder: "How much did I sell this month?", ask: "Ask ORBIT", busy: "Checking records…", records: "saved records", sources: "Supporting records", none: "No matching saved records.", open: "Open transaction history", date: "Date range", outstanding: "outstanding" },
   hi: { intro: "सहेजे गए लेन-देन के बारे में पूछें। जवाब में तारीख़ और स्रोत रिकॉर्ड शामिल हैं।", question: "आपका सवाल", placeholder: "इस महीने मेरी बिक्री कितनी हुई?", ask: "ORBIT से पूछें", busy: "रिकॉर्ड जाँच रहे हैं…", records: "सहेजे गए रिकॉर्ड", sources: "सहायक रिकॉर्ड", none: "कोई मिलता-जुलता रिकॉर्ड नहीं मिला।", open: "लेन-देन इतिहास खोलें", date: "तारीख़ सीमा", outstanding: "बकाया" },
@@ -25,15 +32,55 @@ const typeLabels: Record<string, Record<string, string>> = {
   SUPPLIER_PAYMENT: { hi: "आपूर्तिकर्ता को भुगतान", gu: "પુરવઠાકર્તાને ચુકવણી" },
 };
 
-interface Props { language?: string; onOpenHistory?: () => void; }
+interface Props { language?: string; recognitionLanguage?: string; onOpenHistory?: () => void; }
 
-export default function BusinessAssistant({ language = "en", onOpenHistory }: Props) {
+export default function BusinessAssistant({ language = "en", recognitionLanguage, onOpenHistory }: Props) {
   const lang = language === "hi" || language === "gu" ? language : "en";
   const labels = copy[lang];
+  const exampleQuestions = suggestions[lang];
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [listening, setListening] = useState(false);
+  const recognition = useRef<RecognitionLike | null>(null);
+  const microphoneLocale = ({ en: "en-IN", hi: "hi-IN", gu: "gu-IN" } as const)[
+    recognitionLanguage === "hi" || recognitionLanguage === "gu" ? recognitionLanguage : "en"
+  ];
+  const microphoneLabels = {
+    en: { start: "Ask by voice", stop: "Stop listening", unsupported: "Voice input is not available in this browser. You can type your question.", failed: "Could not use the microphone. Check permission or type your question." },
+    hi: { start: "बोलकर पूछें", stop: "सुनना बंद करें", unsupported: "इस ब्राउज़र में आवाज़ से पूछना उपलब्ध नहीं है। सवाल लिखें।", failed: "माइक्रोफ़ोन नहीं चल पाया। अनुमति जाँचें या सवाल लिखें।" },
+    gu: { start: "બોલીને પૂછો", stop: "સાંભળવાનું બંધ કરો", unsupported: "આ બ્રાઉઝરમાં અવાજથી પૂછવું ઉપલબ્ધ નથી. પ્રશ્ન લખો.", failed: "માઇક્રોફોન ચાલુ થઈ શક્યો નથી. પરવાનગી તપાસો અથવા પ્રશ્ન લખો." },
+  }[lang];
+  useEffect(() => () => { recognition.current?.abort?.(); }, []);
+  function toggleListening() {
+    if (listening) {
+      recognition.current?.stop();
+      recognition.current = null;
+      setListening(false);
+      return;
+    }
+    const Recognition = getRecognitionConstructor();
+    if (!Recognition) { setError(microphoneLabels.unsupported); return; }
+    const instance = new Recognition();
+    instance.lang = microphoneLocale;
+    instance.interimResults = false;
+    instance.onresult = (event) => {
+      const transcript = Array.from(event.results).map((result) => result[0]?.transcript ?? "").join(" ").trim();
+      if (transcript) { setQuestion(transcript); setError(""); }
+    };
+    instance.onerror = (event) => {
+      recognition.current = null;
+      setListening(false);
+      setError(event.error === "not-allowed" || event.error === "service-not-allowed"
+        ? microphoneLabels.failed : microphoneLabels.failed);
+    };
+    instance.onend = () => { recognition.current = null; setListening(false); };
+    recognition.current = instance;
+    setError("");
+    try { instance.start(); setListening(true); }
+    catch { recognition.current = null; setListening(false); setError(microphoneLabels.failed); }
+  }
   async function ask(value = question) {
     setQuestion(value); setBusy(true); setError("");
     try { setAnswer(await api.askBusiness(value) as Answer); }
@@ -45,9 +92,12 @@ export default function BusinessAssistant({ language = "en", onOpenHistory }: Pr
     <form className="assistant-question" onSubmit={(event) => { event.preventDefault(); void ask(); }}>
       <label htmlFor="business-question">{labels.question}</label>
       <textarea id="business-question" value={question} onChange={(event) => setQuestion(event.target.value)} maxLength={500} placeholder={labels.placeholder} />
+      <button type="button" className="button secondary assistant-mic" onClick={toggleListening} disabled={busy} aria-pressed={listening}>
+        <span aria-hidden="true">🎙️</span> {listening ? microphoneLabels.stop : microphoneLabels.start}
+      </button>
       <button className="button primary" disabled={busy || !question.trim()}>{busy ? labels.busy : labels.ask}</button>
     </form>
-    <div className="assistant-suggestions" aria-label="Suggested questions">{suggestions.map((item) =>
+    <div className="assistant-suggestions" aria-label="Suggested questions">{exampleQuestions.map((item) =>
       <button key={item} className="button secondary" disabled={busy} onClick={() => void ask(item)}>{item}</button>)}</div>
     {error && <p role="alert" className="error-banner">{error}</p>}
     {answer && <div className="assistant-answer" aria-live="polite">

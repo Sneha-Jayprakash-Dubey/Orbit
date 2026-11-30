@@ -915,6 +915,7 @@ export default function App() {
         {page === "Transactions" && <LedgerRegister customers={customers} suppliers={suppliers} />}
         {page === "Business Assistant" && <BusinessAssistant
           language={business.interface_language}
+          recognitionLanguage={recognitionLanguage}
           onOpenHistory={() => setPage("History")}
         />}
       </main>

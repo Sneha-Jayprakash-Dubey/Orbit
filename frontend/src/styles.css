@@ -357,6 +357,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--oxblood); outlin
 .ledger-pagination { display:flex; justify-content:center; align-items:center; gap:1rem; padding-top:1rem; }
 .assistant-question { display:grid; gap:.65rem; max-width:48rem; }
 .assistant-question textarea { min-height:5rem; resize:vertical; }
+.assistant-question .assistant-mic { justify-self:start; min-height:2.5rem; padding:.45rem .75rem; }
 .assistant-suggestions { display:flex; gap:.5rem; flex-wrap:wrap; margin:1rem 0; }
 .assistant-answer { border-top:1px solid var(--line); margin-top:1.25rem; padding-top:1rem; overflow-wrap:anywhere; }
 .assistant-answer h3 { font-size:1.7rem; margin:.3rem 0; }

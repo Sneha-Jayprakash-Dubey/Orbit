@@ -83,3 +83,13 @@ Use a new empty `--basetemp` path for each pytest run. Do not point tests at a l
 Use a dedicated test business and fictional records. Show the full review-before-save flow, then verify the record in History and the corresponding balance. The assistant can answer supported saved-data questions such as “How much does Asha Stores owe me?” If a real microphone and matching speech service are unavailable, demonstrate typed entry and say clearly that live voice capture was not tested.
 
 See [the acceptance report](docs/SUBMISSION_ACCEPTANCE_REPORT.md), [implementation status](docs/IMPLEMENTATION_STATUS.md), [three-minute demo plan](docs/DEMO_PLAN.md), [pitch deck content](docs/PITCH_DECK_CONTENT.md), and the [PDF pitch deck](docs/ORBIT_Pitch_Deck.pdf).
+
+## Founder and user guides
+
+- [Complete user manual](docs/ORBIT_COMPLETE_USER_MANUAL.md)
+- [Voice and typed command catalogue](docs/ORBIT_VOICE_COMMAND_CATALOGUE.md)
+- [Financial workflows and balances](docs/ORBIT_FINANCIAL_WORKFLOWS.md)
+- [Application walkthrough](docs/ORBIT_APP_WALKTHROUGH.md)
+- [Business Assistant guide](docs/ORBIT_BUSINESS_ASSISTANT_GUIDE.md)
+- [YouTube demo playbook](docs/ORBIT_YOUTUBE_DEMO_PLAYBOOK.md)
+- [Founder cheat sheet](docs/ORBIT_FOUNDER_CHEAT_SHEET.md)

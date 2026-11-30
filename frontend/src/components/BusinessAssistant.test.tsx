@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import BusinessAssistant from "./BusinessAssistant";
 
@@ -25,4 +25,35 @@ describe("BusinessAssistant", () => {
     fireEvent.click(screen.getByRole("button", { name: "लेन-देन इतिहास खोलें" }));
     expect(onOpenHistory).toHaveBeenCalledOnce();
   });
+
+  it("offers Hindi questions and submits the selected question unchanged", async () => {
+    askBusiness.mockResolvedValue({ status: "ANSWERED", answer: { total_paise: 0, record_count: 0 },
+      date_range: { from: "2026-11-01", to: "2026-11-30" }, records: [] });
+    render(<BusinessAssistant language="hi" />);
+    const question = "\u0907\u0938 \u092e\u0939\u0940\u0928\u0947 \u092e\u0948\u0902\u0928\u0947 \u0915\u093f\u0924\u0928\u0940 \u092c\u093f\u0915\u094d\u0930\u0940 \u0915\u0940?";
+    fireEvent.click(screen.getByRole("button", { name: question }));
+    await waitFor(() => expect(askBusiness).toHaveBeenCalledWith(question));
+  });
+
+  it("uses the configured spoken language and fills the question without submitting it", async () => {
+    const recognizer = {
+      lang: "", interimResults: false,
+      onresult: null as ((event: { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal?: boolean }> }) => void) | null,
+      onerror: null as ((event: { error: string }) => void) | null,
+      onend: null as (() => void) | null,
+      start: vi.fn(), stop: vi.fn(), abort: vi.fn(),
+    };
+    Object.defineProperty(window, "SpeechRecognition", { configurable: true, value: function FakeRecognition() { return recognizer; } });
+    render(<BusinessAssistant language="en" recognitionLanguage="hi" />);
+    fireEvent.click(screen.getByRole("button", { name: "Ask by voice" }));
+    expect(recognizer.lang).toBe("hi-IN");
+    expect(recognizer.start).toHaveBeenCalledOnce();
+    const spokenQuestion = "\u0907\u0938 \u092e\u0939\u0940\u0928\u0947 \u092e\u0948\u0902\u0928\u0947 \u0915\u093f\u0924\u0928\u0940 \u092c\u093f\u0915\u094d\u0930\u0940 \u0915\u0940?";
+    act(() => recognizer.onresult?.({ results: [[{ transcript: spokenQuestion }]] }));
+    expect(screen.getByLabelText("Your question")).toHaveValue(spokenQuestion);
+    expect(askBusiness).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Ask ORBIT" }));
+    await waitFor(() => expect(askBusiness).toHaveBeenCalledWith(spokenQuestion));
+  });
+
 });

@@ -1031,28 +1031,28 @@ def create_app(database_url: str | None = None) -> FastAPI:
                     "methodology": "Sum of outstanding balances on active purchases/sales after recorded payment allocations. Reversed or fully settled records are excluded.",
                     "records": balance_records[:100], "truncated": len(balance_records) > 100,
                     "transaction_types": [balance_type]}
-        if any(word in text for word in ("today", "आज", "આજે")):
+        if any(word in text for word in ("today", "\u0906\u091c", "\u0a86\u0a9c\u0ac7")):
             start = end = date.today()
-        elif any(word in text for word in ("last month", "previous month", "पिछले महीने", "ગયા મહિને")):
+        elif any(word in text for word in ("last month", "previous month", "\u092a\u093f\u091b\u0932\u0947 \u092e\u0939\u0940\u0928\u0947", "\u092a\u093f\u091b\u0932\u0947 \u092e\u093e\u0939", "\u0a97\u0aaf\u0abe \u0aae\u0ab9\u0abf\u0aa8\u0ac7", "\u0a97\u0aaf\u0abe \u0aae\u0ab9\u0abf\u0aa8\u0abe\u0aae\u0abe\u0a82")):
             first_this = date.today().replace(day=1)
             end = first_this - timedelta(days=1)
             start = end.replace(day=1)
-        elif any(word in text for word in ("this week", "this month", "इस महीने", "इस सप्ताह", "આ મહિને", "આ અઠવાડિયે")):
-            start = date.today().replace(day=1) if any(w in text for w in ("month", "महीने", "મહિને")) else date.today() - timedelta(days=date.today().weekday())
+        elif any(word in text for word in ("this week", "this month", "\u0907\u0938 \u092e\u0939\u0940\u0928\u0947", "\u0907\u0938 \u092e\u093e\u0939", "\u0907\u0938 \u0938\u092a\u094d\u0924\u093e\u0939", "\u0907\u0938 \u0939\u092b\u094d\u0924\u0947", "\u0906 \u092e\u0939\u0940\u0928\u0947", "\u0906 \u092e\u0939\u093f\u0928\u0947", "\u0a86 \u0aae\u0ab9\u0abf\u0aa8\u0ac7", "\u0a86 \u0aae\u0ab9\u0abf\u0aa8\u0abe\u0aae\u0abe\u0a82", "\u0a86 \u0a85\u0aa0\u0ab5\u0abe\u0aa1\u0abf\u0aaf\u0ac7")):
+            start = date.today().replace(day=1) if any(w in text for w in ("month", "\u092e\u0939\u0940\u0928\u0947", "\u092e\u093e\u0939", "\u0aae\u0ab9\u0abf\u0aa8\u0ac7", "\u0aae\u0ab9\u0abf\u0aa8\u0abe\u0aae\u0abe\u0a82")) else date.today() - timedelta(days=date.today().weekday())
             end = date.today()
         else:
             start, end = date.today().replace(day=1), date.today()
-        if any(w in text for w in ("purchase", "purchases", "खरीद", "ખરીદી")):
+        if any(w in text for w in ("purchase", "purchases", "\u0916\u0930\u0940\u0926", "\u0916\u0930\u0940\u0926\u093e\u0930\u0940", "\u0916\u0930\u0940\u0926\u0947\u0902", "\u0a96\u0ab0\u0ac0\u0aa6", "\u0a96\u0ab0\u0ac0\u0aa6\u0ac0", "\u0a96\u0ab0\u0ac0\u0aa6\u0ac0\u0aa8\u0ac1\u0a82")):
             types = ["PURCHASE"]
-        elif any(w in text for w in ("expense", "spent", "spend", "खर्च", "ખર્ચ")):
+        elif any(w in text for w in ("expense", "spent", "spend", "\u0916\u0930\u094d\u091a", "\u0916\u0930\u094d\u091a\u093e", "\u0916\u0930\u094d\u091a \u0915\u093f\u092f\u093e", "\u0916\u0930\u094d\u091a \u0915\u093f\u090f", "\u0a96\u0ab0\u0acd\u0a9a", "\u0a96\u0ab0\u0acd\u0a9a \u0a95\u0ab0\u0acd\u0aaf\u0acb")):
             types = ["EXPENSE"]
-        elif any(w in text for w in ("receipt", "received", "receive", "भुगतान मिला", "मिले", "ચૂકવણી મળી")):
+        elif any(w in text for w in ("receipt", "received", "receive", "\u092e\u093f\u0932\u093e", "\u092e\u093f\u0932\u0947", "\u092e\u093f\u0932\u0940", "\u092a\u094d\u0930\u093e\u092a\u094d\u0924", "\u092a\u0948\u0938\u0947 \u0906\u090f", "\u0aae\u0ab3\u0acd\u0aaf\u0abe", "\u0aae\u0ab3\u0acd\u0aaf\u0ac1\u0a82", "\u0aaa\u0ac8\u0ab8\u0abe \u0a86\u0ab5\u0acd\u0aaf\u0abe")):
             types = ["CUSTOMER_RECEIPT"]
-        elif any(w in text for w in ("supplier payment", "supplier payments", "paid to supplier", "सप्लायर भुगतान", "સપ્લાયર ચુકવણી")):
+        elif any(w in text for w in ("supplier payment", "supplier payments", "paid to supplier", "\u0938\u092a\u094d\u0932\u093e\u092f\u0930 \u0915\u094b \u092d\u0941\u0917\u0924\u093e\u0928", "\u0938\u092a\u094d\u0932\u093e\u092f\u0930 \u0915\u094b \u092a\u0948\u0938\u0947 \u0926\u093f\u090f", "\u0938\u092a\u094d\u0932\u093e\u0908 \u0915\u094b \u092a\u0948\u0938\u0947 \u0926\u093f\u090f", "\u0ab8\u0aaa\u0acd\u0ab2\u0abe\u0aaf\u0ab0\u0aa8\u0ac7 \u0aaa\u0ac8\u0ab8\u0abe \u0a86\u0aaa\u0acd\u0aaf\u0abe", "\u0ab8\u0aaa\u0acd\u0ab2\u0abe\u0aaf\u0aa8\u0ac7 \u0aaa\u0ac8\u0ab8\u0abe \u0a86\u0aaa\u0acd\u0aaf\u0abe")):
             types = ["SUPPLIER_PAYMENT"]
-        elif any(w in text for w in ("sale", "sales", "sell", "sold", "बेच", "बिक्री", "વેચાણ")):
+        elif any(w in text for w in ("sale", "sales", "sell", "sold", "\u092c\u0947\u091a", "\u092c\u093f\u0915\u094d\u0930\u0940", "\u092c\u0947\u091a\u093e", "\u092c\u0947\u091a\u0940", "\u092c\u0947\u091a \u0926\u093f\u092f\u093e", "\u0ab5\u0ac7\u0a9a\u0abe\u0aa3", "\u0ab5\u0ac7\u0a9a\u0acd\u0aaf\u0ac1\u0a82", "\u0ab5\u0ac7\u0a9a\u0acd\u0aaf\u0ac1\u0a82 \u0aa6\u0ac0\u0aa7\u0ac1\u0a82")):
             types = ["SALE"]
-        elif any(w in text for w in ("owe", "outstanding", "बाकी", "બાકી")):
+        elif any(w in text for w in ("owe", "outstanding", "à¤¬à¤¾à¤•à¥€", "àª¬àª¾àª•à«€")):
             types = ["SALE", "PURCHASE"]
         else:
             return {"status": "NEEDS_CLARIFICATION", "answer": None,
