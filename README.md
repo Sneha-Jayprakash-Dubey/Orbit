@@ -41,6 +41,109 @@ For example, `purchase of Rs 150 for milk` is classified as a purchase with a to
 
 The browser may use its own network speech service. ORBIT receives transcript text from the browser and uses bounded parsing rules; it does not call an LLM or a paid AI API. Without supported browser speech recognition, use the text input. ORBIT does not verify bank activity or calculate accounting profit.
 
+## Future Business Strategy & Growth Roadmap
+
+ORBIT is being developed with the long-term vision of becoming a voice-first business operating platform for India's small businesses.
+
+The initial focus is reliable business record-keeping through natural language. Over time, the goal is to expand into connected business workflows that reduce the effort required to manage everyday operations.
+
+### 1. Initial Focus: Reliable Business Record-Keeping
+
+Our first priority is to make everyday transaction recording simple and dependable.
+
+- Improve voice-based sales, purchases, expenses, and payment recording.
+- Improve English, Hindi, and Gujarati language support.
+- Make customer and supplier payment tracking more intuitive.
+- Improve transaction review, correction, and confirmation workflows.
+- Make onboarding accessible to owners with limited technical experience.
+
+### 2. Customer Discovery and Early Adoption
+
+We plan to begin with owner-operated small businesses, particularly retailers with frequent transactions and customer credit workflows.
+
+Initial customer discovery targets:
+
+- Interview 10 small-business owners to understand their existing record-keeping practices.
+- Introduce the prototype to 3 pilot businesses.
+- Observe real-world transaction recording and repeat usage.
+- Collect feedback about voice recognition, accuracy, usability, and trust.
+- Identify which workflows provide enough value for businesses to use ORBIT regularly.
+
+These are proposed targets, not completed customer interviews or pilot results.
+
+### 3. Product Expansion Roadmap
+
+As the core workflows become more reliable, ORBIT may expand into additional business capabilities.
+
+**Phase 1 — Strengthen the Core**
+- Improve transaction interpretation and voice recognition.
+- Expand regional language and accent support.
+- Improve customer and supplier balance management.
+- Strengthen transaction history, corrections, and audit records.
+
+**Phase 2 — Connected Business Operations**
+- Improve inventory management and stock visibility.
+- Introduce more useful daily and monthly business summaries.
+- Improve outstanding payment tracking and reminders.
+- Simplify purchase, sales, and supplier workflows.
+
+**Phase 3 — Business Intelligence**
+- Provide more detailed sales and expense insights.
+- Identify business trends from saved transaction records.
+- Introduce useful operational alerts.
+- Expand the Business Assistant with controlled, data-backed capabilities.
+
+**Phase 4 — Broader Business Platform**
+- Explore integrations with other business tools.
+- Support additional business categories and workflows.
+- Expand language coverage.
+- Develop ORBIT towards a broader voice-first operating platform for small businesses.
+
+These phases represent the intended direction, not a claim that all features are currently available.
+
+### 4. Business Model and Revenue Strategy
+
+ORBIT may adopt a freemium subscription model to make basic business record-keeping accessible while offering additional capabilities through paid plans.
+
+Potential revenue opportunities include:
+
+- Free entry-level transaction recording.
+- Paid plans for advanced business management features.
+- Additional capabilities for businesses with higher usage requirements.
+- Future integrations and specialised business tools.
+
+Illustrative subscription price points for early business-model evaluation:
+
+- ₹199 per month.
+- ₹499 per month.
+
+These are pricing hypotheses, not finalized prices or validated customer willingness to pay.
+
+Pricing decisions will consider speech recognition costs, hosting, database infrastructure, customer support, and operating expenses.
+
+### 5. Measuring Growth and Product Success
+
+ORBIT's growth will be measured through actual product usage and customer value rather than downloads alone.
+
+Key metrics include:
+
+- Number of active businesses.
+- Transactions recorded per business.
+- Successful voice-to-record completion rate.
+- Transaction interpretation and correction rates.
+- Weekly and monthly repeat usage.
+- Customer retention.
+- Conversion from free users to paid subscriptions.
+- Operating cost and revenue per business.
+
+### 6. Long-Term Vision
+
+Our long-term vision is to make business management more accessible to small-business owners through natural language.
+
+Instead of navigating multiple screens and manually maintaining disconnected records, owners should increasingly be able to interact with their business through simple voice commands.
+
+ORBIT aims to grow from a voice-first business record assistant into a connected business operating platform, while keeping reliability, accessibility, and owner control at its core.
+
 ## Guides
 
 - [Complete user manual](docs/ORBIT_COMPLETE_USER_MANUAL.md) — setup, navigation, and everyday use.
