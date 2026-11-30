@@ -918,6 +918,54 @@ def test_hindi_receipt_accepts_devanagari_digits_without_changing_amount(client)
     assert result["source_transcript"] == transcript
 
 
+@pytest.mark.parametrize("transcript", [
+    "मैं सुन रहा हूं आशा स्टोर से आज रुपए 130 रुपए मिले",
+    "आशा स्टोर से आज 130 रुपए मिले",
+    "आज आशा स्टोर से 130 रुपये मिले",
+    "आशा स्टोर से 130 रुपए आज मिले",
+])
+def test_hindi_receipt_accepts_natural_word_orders_and_saves_reviewed_record(client, transcript):
+    result = client.post("/api/voice/interpret", json={
+        "transcript": transcript, "language": "hi", "locale": "hi-IN",
+    }).json()
+
+    assert result["intent"] == "CUSTOMER_RECEIPT"
+    assert result["fields"]["amount_paise"] == 13_000
+    assert result["fields"]["customer_id"] == "cust_asha"
+    assert result["fields"]["business_date"] == resolve_business_date("today").isoformat()
+    assert result["source_transcript"] == transcript
+    assert client.get("/api/payments").json()["items"] == []
+
+    fields = {
+        **result["fields"],
+        "source_transcript": result["source_transcript"],
+        "source_language": result["source_language"],
+        "recognition_locale": result["recognition_locale"],
+    }
+    draft_response = client.post("/api/drafts", json={
+        "intent": result["intent"], "fields": fields,
+    })
+    assert draft_response.status_code == 201, draft_response.text
+    draft = draft_response.json()
+    assert draft["status"] == "INCOMPLETE"
+    assert "unallocated_classification" in draft["missing_fields"]
+
+    reviewed = client.patch(f"/api/drafts/{draft['id']}", json={
+        "expected_version": draft["version"],
+        "fields": {**draft["fields"], "unallocated_classification": "UNALLOCATED"},
+    })
+    assert reviewed.status_code == 200, reviewed.text
+    draft = reviewed.json()
+    saved = client.post(f"/api/drafts/{draft['id']}/confirm", json={
+        "expected_version": draft["version"], "payload_hash": draft["payload_hash"],
+    })
+    assert saved.status_code == 201, saved.text
+
+    payment = client.get("/api/payments").json()["items"][0]
+    assert payment["amount_paise"] == 13_000
+    assert payment["customer_id"] == "cust_asha"
+
+
 def test_ambiguous_counterparty_name_is_retained_without_proposing_silent_creation(client):
     business_id = client.get("/api/auth/me").json()["business"]["id"]
     with client.app.state.session_factory.begin() as session:

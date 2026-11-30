@@ -300,6 +300,32 @@ def normalize_transcript(transcript: str, language: str) -> str:
         text = re.sub(r"(?<=\w)\u0aa8\u0ac7(?=\s|\d)", " to", text)
     for pattern, replacement in _TOKENS.get(language, {}).values():
         text = re.sub(rf"(?<!\w)(?:{pattern})(?!\w)", replacement, text, flags=re.IGNORECASE)
+    if language == "hi":
+        # Hindi receipt speech commonly places "today" and the currency word
+        # around the amount in different orders (including ASR's repeated
+        # currency word). Normalize only a complete, single-amount receipt
+        # clause so we do not guess in longer or ambiguous utterances.
+        hindi_receipt = re.fullmatch(
+            r"(?:(?P<today_before>today)\s+)?"
+            r"(?P<party>.+?)\s+from\s+"
+            r"(?:(?P<today_after_from>today)\s+)?"
+            r"(?:rupees?\s+)?"
+            r"(?P<amount>\d[\d,]*(?:\.\d{1,2})?)"
+            r"(?:\s+rupees?)?"
+            r"(?:\s+(?P<today_after_amount>today))?\s+"
+            r"received(?:\s+(?:hai|hain))?[.!\u0964]*",
+            text,
+            re.IGNORECASE,
+        )
+        if hindi_receipt:
+            is_today = any(hindi_receipt.group(name) for name in (
+                "today_before", "today_after_from", "today_after_amount",
+            ))
+            today_phrase = " on today" if is_today else ""
+            text = (
+                f"received Rs {hindi_receipt.group('amount')} from "
+                f"{hindi_receipt.group('party').strip()}{today_phrase}"
+            )
     # Canonicalize common word order while keeping all entity/product words verbatim.
     currency = r"rupees?"
     text = re.sub(rf"(?P<party>.+?)\s+from\s+(?P<amount>\d[\d,]*(?:\.\d{{1,2}})?)\s+{currency}\s+received\b",
