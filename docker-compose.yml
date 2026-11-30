@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-orbit}
+      POSTGRES_USER: ${PGUSER:-orbit}
+      # No-env local prototype mode trusts only the private Compose network.
+      # Set PGPASSWORD and POSTGRES_HOST_AUTH_METHOD=scram-sha-256 for deployments.
+      POSTGRES_PASSWORD: ${PGPASSWORD:-}
+      POSTGRES_HOST_AUTH_METHOD: ${POSTGRES_HOST_AUTH_METHOD:-trust}
+    volumes:
+      - orbit_postgres_data:/var/lib/postgresql/data
+    networks:
+      - orbit_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  sqlite-migration:
+    profiles: ["migration"]
+    build:
+      context: ./backend
+    command: ["python", "scripts/migrate_sqlite_to_postgres.py", "--source", "sqlite:////legacy/orbit.db"]
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${PGDATABASE:-orbit}
+      PGUSER: ${PGUSER:-orbit}
+      PGPASSWORD: ${PGPASSWORD:-}
+    volumes:
+      - orbit_sqlite_data:/legacy
+    networks:
+      - orbit_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      PGHOST: postgres
+      PGPORT: 5432
+      PGDATABASE: ${PGDATABASE:-orbit}
+      PGUSER: ${PGUSER:-orbit}
+      PGPASSWORD: ${PGPASSWORD:-}
+      ORBIT_ENV: ${ORBIT_ENV:-development}
+      ORBIT_COOKIE_SECURE: ${ORBIT_COOKIE_SECURE:-false}
+    networks:
+      - orbit_net
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 10s
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - target: 80
+        published: "${HOST_PORT:-8080}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - orbit_net
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 5s
+    restart: unless-stopped
+
+networks:
+  orbit_net:
+    driver: bridge
+
+volumes:
+  orbit_postgres_data:
+  orbit_sqlite_data:

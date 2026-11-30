@@ -1,0 +1,9 @@
+# Optional Android/tablet preview on the same private Wi-Fi.
+# Keep the normal localhost binding and add one explicitly selected LAN address.
+services:
+  frontend:
+    ports:
+      - target: 80
+        published: "${HOST_PORT:-8080}"
+        host_ip: "${ORBIT_LAN_IP:?Set ORBIT_LAN_IP to this computer's private Wi-Fi IPv4 address}"
+        protocol: tcp
