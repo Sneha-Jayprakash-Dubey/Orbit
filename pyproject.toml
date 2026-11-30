@@ -1,2 +1,14 @@
+[project]
+name = "orbit"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.115.12",
+  "SQLAlchemy==2.0.40",
+  "alembic==1.15.2",
+  "pydantic==2.11.3",
+  "psycopg[binary]==3.2.6",
+]
+
 [tool.vercel]
 entrypoint = "server:app"
