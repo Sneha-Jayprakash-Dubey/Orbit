@@ -3,6 +3,7 @@
   "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build",
   "functions": {
     "server.py": {
+      "runtime": "@vercel/python@34.0.0",
       "maxDuration": 30,
       "excludeFiles": "{backend/tests/**,backend/**/*.pyc,backend/**/__pycache__/**,docs/**,screenshots/**,frontend/src/**/*.test.*,frontend/node_modules/**}"
     }

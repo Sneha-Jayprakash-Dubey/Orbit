@@ -6,6 +6,7 @@
 .continue/
 .orbit-voice-browser-profile/
 .pytest*/
+.pytest-tmp/
 backend/.pytest*/
 **/__pycache__/
 **/*.py[cod]
