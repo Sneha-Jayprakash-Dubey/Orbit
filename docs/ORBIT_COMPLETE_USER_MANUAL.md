@@ -36,6 +36,8 @@ These preferences are independent. The Business Assistant microphone uses the re
 
 Sales and purchases affect stock only when linked item quantities are explicitly present. Sale stock checks can prevent confirming a quantity greater than recorded stock. An unpriced product can be proposed with its spoken total, but ORBIT does not invent a per-unit price.
 
+A simple phrase such as `purchase of Rs 150 for milk` is kept as a ₹150 purchase with `milk` in its description. It does not identify a supplier, quantity, or inventory item. Select the supplier and review whether the purchase was paid before confirming. The record has no stock movement unless you provide a product-linked quantity.
+
 ## Corrections, allocations, cancellations
 
 Use **History** for confirmed records and audit events. The correction/reversal buttons open an action proposal. Review the reason, affected record versions, and replacement where applicable, then complete the action's confirmation/approval steps. A reversal preserves the original as history and excludes it from active totals. It is not a delete button.

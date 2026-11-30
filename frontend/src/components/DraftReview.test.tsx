@@ -43,6 +43,25 @@ describe("DraftReview", () => {
     expect(screen.queryByText(/customer_id/)).not.toBeInTheDocument();
   });
 
+  it("explains that a purchase without a supplier cannot be confirmed", () => {
+    render(<DraftReview {...props} draft={{
+      ...baseDraft,
+      intent: "PURCHASE",
+      fields: {
+        amount_paise: 15000,
+        total_paise: 15000,
+        description: "milk",
+        business_date: "2026-11-30",
+      },
+      status: "INCOMPLETE",
+      missing_fields: ["supplier_id", "purchase_payment_confirmed", "payment_made_paise"],
+    }} />);
+
+    expect(screen.getByText(/choose the supplier for this purchase below/i)).toBeInTheDocument();
+    expect(screen.getByText("milk")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /confirm and save record/i })).toBeDisabled();
+  });
+
   it("choosing an existing customer clears the unresolved proposed name", () => {
     const onSave = vi.fn(async (_fields: DraftFields) => undefined);
     const receipt: Draft = {

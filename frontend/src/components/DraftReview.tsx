@@ -302,6 +302,11 @@ export default function DraftReview({
             )}
           </div>
         )}
+        {isPurchase && !fields.supplier_id && (
+          <p className="validation-note" role="status">
+            Choose the supplier for this purchase below. If this supplier is not listed, add it under Entities, then return to this draft. ORBIT will not save the purchase until you confirm the reviewed details.
+          </p>
+        )}
         {(isSale || isReceipt || isPurchase || draft.intent === "SUPPLIER_PAYMENT") && (
           <label>
             {isSale || isReceipt ? "Customer" : "Supplier"}

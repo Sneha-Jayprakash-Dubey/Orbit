@@ -1,36 +1,58 @@
 # ORBIT
 
-**Run your business by speaking. Understand your business by asking.**
+**A voice-first business record assistant for India's owner-operated shops.**
 
-ORBIT is a prototype for owner-operated shops. It lets an owner type or speak a short business event, review the interpretation, and confirm it before saving. Its Business Assistant answers a limited set of questions from saved records. ORBIT is not a complete accounting product, and live microphone accuracy has not been verified.
+ORBIT helps a shop owner record a sale, purchase, expense, customer receipt, or supplier payment by speaking or typing a short command. It turns the command into a draft, shows what it understood, and saves only after the owner reviews and confirms it. The Business Assistant answers a limited set of questions using saved records.
 
-## Get started locally
+This is a working prototype for the **Livelihoods and Small Business** theme. It demonstrates one core flow: capture a business event, review the interpreted details, confirm it, and retrieve information from the saved record. It is not a full accounting system, and the supported language patterns are intentionally limited.
 
-You need Docker Desktop with Docker Compose. From the repository root:
+## Run the app
 
-```powershell
+Install Docker Desktop with Docker Compose, then run this command from the repository root:
+
+```sh
 docker compose up --build
 ```
 
-Open [http://localhost:8080](http://localhost:8080), register a test business, and use fictional data. Check the app at [http://localhost:8080/api/health](http://localhost:8080/api/health). To stop it without deleting saved records, run `docker compose down`.
+Open **http://localhost:8080**. The app registers a business on the first screen. Use a fictional test business and fictional records. The health check is at **http://localhost:8080/api/health**.
 
-## Your ORBIT guides
+No API key or `.env` file is needed to start the app. `.env.example` lists optional local settings. To use a different host port, set `HOST_PORT` (for example, `HOST_PORT=3000`) before running Compose.
 
-- [Complete user manual](docs/ORBIT_COMPLETE_USER_MANUAL.md) — setup, pages, and how to use ORBIT.
-- [Founder cheat sheet](docs/ORBIT_FOUNDER_CHEAT_SHEET.md) — quick startup and recovery steps.
-- [Voice command catalogue](docs/ORBIT_VOICE_COMMAND_CATALOGUE.md) — tested phrases and parser limits.
-- [Financial workflows](docs/ORBIT_FINANCIAL_WORKFLOWS.md) — sales, receipts, purchases, expenses, and balances.
-- [Business Assistant guide](docs/ORBIT_BUSINESS_ASSISTANT_GUIDE.md) — supported questions and how answers are calculated.
-- [YouTube demo playbook](docs/ORBIT_YOUTUBE_DEMO_PLAYBOOK.md) — a truthful three-minute walkthrough.
+Stop the app with `docker compose down`. This keeps the database volume. **Do not use `docker compose down -v` unless you intend to erase the local database.**
 
-## What to expect
+## Try the core flow
 
-- Every transaction requires review and explicit confirmation before it is saved.
-- Voice recognition depends on the browser and device. Type the phrase if the microphone is unavailable, and check the transcript before confirming.
-- Gujarati, Hindi, and Indian English parser examples are narrow tested patterns, not proof of broad language support.
-- Sales, receipts, purchases, supplier payments, and expenses are separate records. ORBIT does not calculate profit or reconcile bank activity.
-- For local use, PostgreSQL data stays in the Docker volume `orbit_postgres_data`. Never use `docker compose down -v` unless you intend to erase that data.
+1. Register a test business and open the voice entry screen.
+2. Speak or type a supported command, then check the transcript and draft fields.
+3. Fill any missing information, such as the customer or supplier, amount paid, or payment classification.
+4. Save the draft changes, review the updated summary, then confirm to create the record.
+5. Open transaction history or ask the Business Assistant a supported question about the saved record.
 
-## Stack
+For example, `purchase of Rs 150 for milk` is classified as a purchase with a total of ₹150 and the description `milk`. It does not identify a supplier or a quantity, so the owner must select a supplier and confirm the payment status in the review screen. It does not create an inventory movement.
 
-React, TypeScript, and Vite frontend; FastAPI and SQLAlchemy backend; PostgreSQL database. No LLM API key is required. The Vercel deployment uses a managed PostgreSQL connection configured in Vercel, not a database file in the deployment.
+## What is included
+
+- Voice and typed entry for supported business-event patterns.
+- Review and explicit confirmation before a record is saved.
+- Sales, purchases, expenses, receipts, and supplier payments with separate balance calculations.
+- Customer and supplier records; product-linked quantities and stock movements when the command and reviewed fields include them.
+- Transaction history, payment allocations, and a rule-based Business Assistant that cites saved records.
+- Hindi, Gujarati, and English parser patterns. Browser speech recognition availability and accuracy depend on the device and browser; review every transcript and amount.
+
+The browser may use its own network speech service. ORBIT receives transcript text from the browser and uses bounded parsing rules; it does not call an LLM or a paid AI API. Without supported browser speech recognition, use the text input. ORBIT does not verify bank activity or calculate accounting profit.
+
+## Guides
+
+- [Complete user manual](docs/ORBIT_COMPLETE_USER_MANUAL.md) — setup, navigation, and everyday use.
+- [Voice command catalogue](docs/ORBIT_VOICE_COMMAND_CATALOGUE.md) — supported patterns, examples, and limits.
+- [Financial workflows](docs/ORBIT_FINANCIAL_WORKFLOWS.md) — what each record means and how balances work.
+- [Business Assistant guide](docs/ORBIT_BUSINESS_ASSISTANT_GUIDE.md) — supported questions, answers, and calculation limits.
+
+## Stack and services
+
+- React, TypeScript, and Vite frontend, served by Nginx.
+- FastAPI and SQLAlchemy backend.
+- PostgreSQL 16 database, started by Docker Compose with a persistent local volume.
+- Browser-provided speech recognition for microphone input; there is no separate speech API key in the app.
+
+For development checks, the frontend tests run with `npm test` from `frontend/`; backend tests run with `pytest` from `backend/`. The Docker Compose command above is the standard startup path.

@@ -73,7 +73,6 @@ services:
     ports:
       - target: 80
         published: "${HOST_PORT:-8080}"
-        host_ip: 127.0.0.1
         protocol: tcp
     depends_on:
       backend:

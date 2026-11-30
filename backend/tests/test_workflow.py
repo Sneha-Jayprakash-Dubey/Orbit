@@ -295,6 +295,34 @@ def test_intent_detection_is_not_limited_to_leading_action_verb(
         assert result["fields"]["description"] == "delivery"
 
 
+def test_simple_purchase_note_keeps_description_and_requires_supplier_review(client):
+    response = client.post("/api/voice/interpret", json={
+        "transcript": "purchase of Rs 150 for milk",
+    })
+
+    assert response.status_code == 200, response.text
+    parsed = response.json()
+    assert parsed["intent"] == "PURCHASE"
+    assert parsed["fields"]["amount_paise"] == 15_000
+    assert parsed["fields"]["description"] == "milk"
+    assert "supplier_id" in parsed["missing_fields"]
+
+    reviewed = {
+        **parsed["fields"],
+        "supplier_id": "supp_north",
+        "business_date": "2026-11-30",
+        "purchase_payment_confirmed": True,
+        "payment_made_paise": 0,
+        "source_transcript": parsed["source_transcript"],
+        "source_language": parsed["source_language"],
+    }
+    record = create_record(client, "PURCHASE", reviewed)
+    assert record["type"] == "PURCHASE"
+    assert record["total_paise"] == 15_000
+    assert record["supplier_id"] == "supp_north"
+    assert record["description"] == "milk"
+
+
 def test_customer_sending_payment_is_detected_as_customer_receipt(client):
     response = client.post("/api/voice/interpret", json={
         "transcript": "Asha Stores sent me Rs 1050 today.",

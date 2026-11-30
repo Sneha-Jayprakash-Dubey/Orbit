@@ -20,7 +20,10 @@ dist/
 /.vercel/
 /vercel-deploy-checkout/
 /screenshots/
-/docs/ORBIT_Pitch_Deck_updated.pdf
+/docs/ORBIT_FOUNDER_CHEAT_SHEET.md
+/docs/ORBIT_YOUTUBE_DEMO_PLAYBOOK.md
+/docs/ORBIT_Pitch_Deck*
+/docs/ORBIT_PITCH_DECK*
 /pytest*.txt
 /test_output.txt
 /test_results*.txt

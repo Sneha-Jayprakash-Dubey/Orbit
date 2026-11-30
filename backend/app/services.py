@@ -625,6 +625,19 @@ def interpret(session: Session, transcript: str, now: datetime | None = None,
                     fields["proposed_supplier"] = {"name": candidate}
         ambiguities.extend(party_ambiguities)
 
+    if intent == Intent.PURCHASE:
+        # A simple note such as "purchase of Rs 150 for milk" has a total and
+        # a description, but no quantity or supplier. Preserve it for review
+        # without treating it as a product-linked inventory movement.
+        purchase_note = re.search(
+            rf"^\s*purchase\s+of\s+(?:{AMOUNT_PREFIX}\s*)?{AMOUNT_BODY}"
+            rf"(?:\s+rupees?)?\s+for\s+(?P<description>.+?)\s*$",
+            text,
+            re.IGNORECASE,
+        )
+        if purchase_note:
+            fields["description"] = purchase_note.group("description").strip(" .,;:!?।")
+
     if intent == Intent.EXPENSE:
         desc_match = re.search(
             r"\bfor\s+(.+?)(?=\s+(?:on\s+)?(?:today|yesterday|\d{4}-\d{2}-\d{2}|"
@@ -700,7 +713,7 @@ def _validate_draft(session: Session, intent: Intent, fields: DraftFields,
                      "payment_made_paise", "purchase_payment_confirmed")
         allowed_party = "customer_id"
     elif intent == Intent.PURCHASE:
-        forbidden = ("customer_id", "payment_received_paise", "sale_payment_confirmed", "description",
+        forbidden = ("customer_id", "payment_received_paise", "sale_payment_confirmed",
                      "unallocated_classification", "method")
         allowed_party = "supplier_id"
     elif intent == Intent.EXPENSE:
@@ -980,6 +993,7 @@ def _make_record(
             business_id=business_id or "demo-business",
             type=intent.value, customer_id=fields.get("customer_id"),
             supplier_id=fields.get("supplier_id"), total_paise=total,
+            description=fields.get("description"),
             business_date=date.fromisoformat(fields["business_date"]),
         )
     elif intent == Intent.EXPENSE:
